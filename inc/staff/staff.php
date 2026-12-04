@@ -251,7 +251,7 @@ function my_manage_staff_columns( $column, $post_id ) {
 
 			/* If there is a duration, append 'minutes' to the text string. */
 			else
-				echo $staff_meta;
+				echo esc_html( $staff_meta );
 			break;
 
 			case 'staff_role':
@@ -264,7 +264,7 @@ function my_manage_staff_columns( $column, $post_id ) {
 
 			/* If there is a duration, append 'minutes' to the text string. */
 			else
-				echo $staff_meta;
+				echo esc_html( $staff_meta );
 			break;
 
 			case 'staff_phone':
@@ -277,7 +277,7 @@ function my_manage_staff_columns( $column, $post_id ) {
 
 			/* If there is a duration, append 'minutes' to the text string. */
 			else
-				echo $staff_meta;
+				echo esc_html( $staff_meta );
 			break;
 		default: 
 
