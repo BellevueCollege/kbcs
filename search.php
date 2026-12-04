@@ -11,27 +11,20 @@ get_header(); ?>
         <?php
         $search_query = get_search_query();
 
-        $allsearch = new WP_Query(array(
+        // Main paginated search query
+        $paged = get_query_var('paged') ? get_query_var('paged') : 1;
+        $search_results = new WP_Query(array(
             's' => $search_query,
-            'posts_per_page' => -1,
+            'posts_per_page' => 10,
+            'paged' => $paged,
             'post_status' => 'publish'
         ));
-        $count = $allsearch->post_count;
+        $count = (int) $search_results->found_posts;
         ?>
         Search Results
         <small hidden>(<?php echo $count; ?> results)</small>
-        <?php wp_reset_postdata(); ?>
     </h1>
     <?php
-    // Main paginated search query
-    $paged = get_query_var('paged') ? get_query_var('paged') : 1;
-    $search_results = new WP_Query(array(
-        's' => $search_query,
-        'posts_per_page' => 10,
-        'paged' => $paged,
-        'post_status' => 'publish'
-    ));
-
     if ( $search_results->have_posts() ) :
         while ($search_results->have_posts()) : $search_results->the_post();
         if( !get_post_format() ) {
