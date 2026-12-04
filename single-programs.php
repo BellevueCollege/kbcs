@@ -15,46 +15,6 @@ get_header();
 
 $programId = get_post_meta($post->ID, 'programid_mb', true);
 
-$post_id = get_the_ID();
-
-global $wpdb, $audio_metabox, $post;
-$output = array();
-$sql = "select * from wp_postmeta where meta_key='_audio_meta'";
-$results = $wpdb->get_results($sql);
-foreach($results as $audio)
-{
-	if( isset($audio->post_id) && isset($audio->meta_key) ) {
-		$meta = get_post_meta($audio->post_id, $audio->meta_key, true);
-		//error_log("meta programs :".$meta["_airdate_group"][0]);
-		if( isset($meta["_airdate_group"]) && isset($meta["_airdate_group"][0] ) ) {
-			//error_log("airdate group:".print_r($meta["_airdate_group"],true));
-
-			foreach( $meta["_airdate_group"] as $airAudio )
-			{
-				//error_log("meta programs :".$airAudio["program_terms"]);
-				//error_log("meta date :".$airAudio["air_date"]);
-				$program_terms = $airAudio["program_terms"];
-				if( !empty($airAudio["air_date"]) ) {
-					$air_date = $airAudio["air_date"];
-					$content = "";
-					//error_log("program term :".$program_terms);
-					//error_log("air date :".$air_date);
-					if( $program_terms == $post_id ) {
-						$content_post = get_post($audio->post_id);
-						$content = $content_post->post_content;
-						//$content = wp_oembed_get($content);
-						$content = apply_filters('the_content', $content);
-						$content = str_replace(']]>', ']]&gt;', $content);
-						$output[] = array("air_date"=>$air_date,"content" => urlencode($content));
-					}
-				}
-			}
-		}
-	}
-}
-$audio_content = json_encode($output);
-//error_log("audio content :".$audio_content);
-
 ?>
 <div class="whatpageisthis">single-programs.php</div>
 
