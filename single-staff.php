@@ -29,15 +29,15 @@ get_header(); ?>
                 <div class="span9">
 					<?php
 						if( get_post_meta($post->ID, 'staff_role', true !='') ) {
-							echo '<p class="staff-role">' . get_post_meta($post->ID, 'staff_role', TRUE) . '</p>';
+							echo '<p class="staff-role">' . esc_html( get_post_meta($post->ID, 'staff_role', TRUE) ) . '</p>';
 
 						}
 						if( get_post_meta($post->ID, 'staff_email', true !='') ) {
-							echo '<p class="staff-email">' . get_post_meta($post->ID, 'staff_email', TRUE) . '</p>';
+							echo '<p class="staff-email">' . esc_html( get_post_meta($post->ID, 'staff_email', TRUE) ) . '</p>';
 
 						}
 						if( get_post_meta($post->ID, 'staff_phone', true !='' )) {
-							echo '<p class="staff-phone">' .get_post_meta($post->ID, 'staff_phone', TRUE) . '</p>';
+							echo '<p class="staff-phone">' . esc_html( get_post_meta($post->ID, 'staff_phone', TRUE) ) . '</p>';
 						}
                         the_content();
 						?>
