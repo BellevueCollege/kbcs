@@ -322,7 +322,7 @@ class Homepage_Program {
 
 			// Add each day to the output string
 			foreach ( $airdays as $airday ) {
-				$output_string .= ucfirst( $airday ) . 's, ';
+				$output_string .= esc_html( ucfirst( $airday ) ) . 's, ';
 			}
 
 			// Remove trailing comma from output string
