@@ -36,7 +36,7 @@ if ( has_post_format( 'quote' ) ) {
 				<?php
 					the_post_thumbnail('featured-in-content', array('class' => 'media-object'));
 						if(get_post(get_post_thumbnail_id())->post_excerpt) { ?>
-						<span class="full-caption media-object"><?php echo get_post( get_post_thumbnail_id() )->post_excerpt ?></span>
+						<span class="full-caption media-object"><?php echo wp_kses_post( get_post( get_post_thumbnail_id() )->post_excerpt ); ?></span>
 						<?php } ?>
 
 			<?php

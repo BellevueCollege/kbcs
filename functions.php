@@ -132,7 +132,6 @@ function be_hidden_meta_boxes($hidden, $screen) {
 
 		wp_enqueue_script( 'bootstrap', $bootstrap_js_path, array('jquery'), wp_get_theme()->get( 'Version' ) );
 
-		wp_enqueue_script('moment', get_template_directory_uri() . '/js/moment.min.js', array('jquery') );
 		wp_enqueue_script('jplayer', get_template_directory_uri() . '/js/jquery.jplayer.min.js', array('jquery'), '2.9.2b');
 		wp_enqueue_script('jplaylist', get_template_directory_uri() . '/js/jplayer.playlist.min.js', array('jquery', 'jplayer'), '2.9.2b');
 		wp_enqueue_script('sitejs', get_template_directory_uri() . '/js/sitejs.js');
@@ -181,9 +180,9 @@ function be_hidden_meta_boxes($hidden, $screen) {
 				$thumbnail = wp_get_attachment_image_src( $thumbnail_ID, 'thumbnail' );
 
 				$output .= '<media:content xmlns:media="http://search.yahoo.com/mrss/" medium="image" type="image/jpeg"';
-				$output .= ' url="'. $thumbnail[0] .'"';
-				$output .= ' width="'. $thumbnail[1] .'"';
-				$output .= ' height="'. $thumbnail[2] .'"';
+				$output .= ' url="' . esc_url( $thumbnail[0] ) . '"';
+				$output .= ' width="' . esc_attr( $thumbnail[1] ) . '"';
+				$output .= ' height="' . esc_attr( $thumbnail[2] ) . '"';
 				$output .= ' />';
 			}
 			echo $output;
@@ -562,9 +561,9 @@ add_action('admin_menu', 'remove_menu_items');
  */
 function custom_excerpt_more( $more ) {
 	return '<p><a class="btn btn-small primary-read-more" href="' .
-		get_permalink( get_the_ID() ) .
-		'">Read More <span class="sr-only">about '.
-		get_the_title() .
+		esc_url( get_permalink( get_the_ID() ) ) .
+		'">Read More <span class="sr-only">about ' .
+		esc_html( get_the_title() ) .
 		'</span> <i class="icon-chevron-right"></i></a></p>'
 	;
 }
@@ -589,9 +588,51 @@ add_action( 'rest_api_init', function () {
 		'permission_callback' => '__return_true',
 	) );
 } );
+/**
+ * Build the now-playing REST payload, cached for one minute.
+ *
+ * @return array{current: array, previous: array, next: array}
+ */
 function homepage_programs_rest() {
-	$prog     = new Homepage_Program();
-	$current  = $prog->get_current_program();
+	$cache_key = 'kbcs_now_playing';
+	$cache_ttl = 60;
+
+	$cached = get_transient( $cache_key );
+	if ( false !== $cached ) {
+		return $cached;
+	}
+
+	$empty_response = array(
+		'current' => array(
+			'title' => '',
+			'hosts' => array(),
+			'airtimes' => '',
+			'start' => 0,
+			'end' => 0,
+			'permalink' => '',
+			'image_url' => false,
+			'image_alt' => '',
+		),
+		'previous' => array(
+			'title' => '',
+			'airtimes' => '',
+			'permalink' => '',
+		),
+		'next' => array(
+			'title' => '',
+			'airtimes' => '',
+			'permalink' => '',
+		),
+	);
+
+	$prog    = new Homepage_Program();
+	$current = $prog->get_current_program();
+
+	if ( false === $current ) {
+		set_transient( $cache_key, $empty_response, $cache_ttl );
+		return $empty_response;
+	}
+
 	$prev     = $prog->get_last_program( $current );
 	$next     = $prog->get_next_program( $current );
 	$airtimes = Homepage_Program::get_airtimes_for_display( $current['id'] );
@@ -608,8 +649,7 @@ function homepage_programs_rest() {
 		$hosts = array();
 	}
 
-
-	return array(
+	$response = array(
 		'current' => array(
 			'title' => get_the_title( $current['id'] ),
 			'hosts' => $hosts,
@@ -622,15 +662,19 @@ function homepage_programs_rest() {
 		),
 		'previous' => array(
 			'title' => get_the_title( $prev['id'] ),
-			'airtimes' => date( "ga", $prev['start_time'] ) . '-' . date( "ga", $prev['end_time'] ),
+			'airtimes' => date( 'ga', $prev['start_time'] ) . '-' . date( 'ga', $prev['end_time'] ),
 			'permalink' => get_permalink( $prev['id'] ),
 		),
 		'next' => array(
 			'title' => get_the_title( $next['id'] ),
-			'airtimes' => date( "ga", $next['start_time'] ) . '-' . date( "ga", $next['end_time'] ),
+			'airtimes' => date( 'ga', $next['start_time'] ) . '-' . date( 'ga', $next['end_time'] ),
 			'permalink' => get_permalink( $next['id'] ),
 		),
 	);
+
+	set_transient( $cache_key, $response, $cache_ttl );
+
+	return $response;
 }
 
 /**
@@ -651,7 +695,7 @@ function get_related_programs( $staff_id ) {
 	$programs = get_field( 'program_to_host_connection', $staff_id ) ?? array();
 	$programs = is_array( $programs ) ? $programs : array();
 	$titles = array_map( function ( $program ) {
-		return $program->post_title;
+		return esc_html( $program->post_title );
 	}, $programs );
 
 	if ( count( $titles ) > 0 ) {

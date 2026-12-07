@@ -17,7 +17,7 @@ function kbcs_funddrive_menu() {
 add_menu_page(
 'Fund Drive Options',	// The value used to populate the browser's title bar when the menu page is active
 'Fund Drive',	// The text of the menu in the administrator's sidebar
-'administrator',	// What roles are able to access the menu
+'manage_options',	// Capability required to access the menu
 'funddrive_menu',	// The ID used to bind submenu items to this menu
 'kbcs_funddrive_display'	// The callback function used to render this menu
 );
@@ -88,9 +88,9 @@ return apply_filters( 'kbcs_funddrive_default_options', $defaults );
 */
 function kbcs_initialize_funddrive_options() {
 
-if( false == get_option( 'funddrive_settings' ) ) {	
-add_option( 'kbcs_funddrive_options_input_examples', apply_filters( 'kbcs_funddrive_default_options', kbcs_funddrive_default_options() ) );
-} // end if
+if ( false === get_option( 'funddrive_settings' ) ) {
+	add_option( 'funddrive_settings', array() );
+}
 
 	add_settings_section(
 		'funddrive_details_section',
@@ -246,15 +246,14 @@ function funddrive_message_callback() {
 
 function funddrive_startdate_callback() {
 	$options = get_option( 'funddrive_settings' );
+	$start_date = isset( $options['funddrive_startdate'] ) ? $options['funddrive_startdate'] : '';
+	$end_date = isset( $options['funddrive_enddate'] ) ? $options['funddrive_enddate'] : '';
 	// Render the output
 	echo 'Start date: ';
-	echo '<input type="text" id="from" name="funddrive_settings[funddrive_startdate]" value="' . $options['funddrive_startdate'] . '" class="datepicker" />';
+	echo '<input type="text" id="from" name="funddrive_settings[funddrive_startdate]" value="' . esc_attr( $start_date ) . '" class="datepicker" />';
 	echo ' End date: ';
-	echo '<input type="text" id="to" name="funddrive_settings[funddrive_enddate]" value="' . $options['funddrive_enddate'] . '" class="datepicker" />';
-	?>
-	
-
-<?php } // end funddrive_startdate_callback
+	echo '<input type="text" id="to" name="funddrive_settings[funddrive_enddate]" value="' . esc_attr( $end_date ) . '" class="datepicker" />';
+} // end funddrive_startdate_callback
 
 /*
 function funddrive_on_off_callback() {
@@ -282,41 +281,39 @@ function funddrive_enddate_callback() {
 
 function funddrive_goal_callback() {
 	$options = get_option( 'funddrive_settings' );
+	$goal = isset( $options['funddrive_goal'] ) ? $options['funddrive_goal'] : '';
 	// Render the output
-	echo '$ <input type="text" id="funddrive_goal" name="funddrive_settings[funddrive_goal]" value="' . $options['funddrive_goal'] . '" />';
+	echo '$ <input type="text" id="funddrive_goal" name="funddrive_settings[funddrive_goal]" value="' . esc_attr( $goal ) . '" />';
 } // end funddrive_goal_callback
 
 function funddrive_current_callback() {
 	$options = get_option( 'funddrive_settings' );
-	// Render the output 
-	echo '$ <input type="text" id="funddrive_current" name="funddrive_settings[funddrive_current]" value="' . $options['funddrive_current'] . '" />';
+	$current = isset( $options['funddrive_current'] ) ? $options['funddrive_current'] : '';
+	// Render the output
+	echo '$ <input type="text" id="funddrive_current" name="funddrive_settings[funddrive_current]" value="' . esc_attr( $current ) . '" />';
 } // end funddrive_current_callback
 
 function funddrive_remaining_callback() {
 	$options = get_option( 'funddrive_settings' );
-	$goal = $options['funddrive_goal'];
-	$current = $options['funddrive_current'];
-	$remaining = ($goal-$current);
-	$remaining_percent = $current/$goal * 100;
-	$progress = $remaining/$goal;
+	$goal = isset( $options['funddrive_goal'] ) ? (float) $options['funddrive_goal'] : 0;
+	$current = isset( $options['funddrive_current'] ) ? (float) $options['funddrive_current'] : 0;
+	$remaining = $goal - $current;
 	// Render the output
-	echo "$ ".number_format($remaining, 2);
+	echo '$ ' . number_format( $remaining, 2 );
 } // end funddrive_remaining_callback
 
 
 
 function funddrive_progress_callback() {
 	$options = get_option( 'funddrive_settings' );
-	$goal = $options['funddrive_goal'];
-	$current = $options['funddrive_current'];
-	$remaining = ($goal-$current);
-	$remaining_percent = $current/$goal * 100;
-	$progress = $remaining/$goal;
+	$goal = isset( $options['funddrive_goal'] ) ? (float) $options['funddrive_goal'] : 0;
+	$current = isset( $options['funddrive_current'] ) ? (float) $options['funddrive_current'] : 0;
+	$remaining_percent = ( $goal > 0 ) ? ( $current / $goal * 100 ) : 0;
 	// Render the output ?>
 
 	
     <div class="progress progress-striped active">
-	    <div class="bar" style="width: <?php echo $remaining_percent; ?>%"><?php echo number_format($remaining_percent, 2); ?>%</div>
+	    <div class="bar" style="width: <?php echo esc_attr( $remaining_percent ); ?>%"><?php echo esc_html( number_format( $remaining_percent, 2 ) ); ?>%</div>
     </div>
 <?php } // end funddrive_progress_callback
 
@@ -324,24 +321,24 @@ function funddrive_progress_callback() {
 
 function funddrive_message_title_callback() {
 	$options = get_option( 'funddrive_settings' );
+	$message_title = isset( $options['funddrive_message_title'] ) ? $options['funddrive_message_title'] : '';
 	// Render the output
-	echo '<input type="text" id="funddrive_message_title" name="funddrive_settings[funddrive_message_title]" value="' . $options['funddrive_message_title'] . '" />';
+	echo '<input type="text" id="funddrive_message_title" name="funddrive_settings[funddrive_message_title]" value="' . esc_attr( $message_title ) . '" />';
 } // end funddrive_message_title_callback
 
 
 function funddrive_message_textarea_callback() {
-
-$options = get_option( 'funddrive_settings' );
-
-// Render the output
-echo '<textarea id="funddrive_message" name="funddrive_settings[funddrive_message]" rows="5" cols="50">' . $options['funddrive_message'] . '</textarea>';
-
+	$options = get_option( 'funddrive_settings' );
+	$message = isset( $options['funddrive_message'] ) ? $options['funddrive_message'] : '';
+	// Render the output
+	echo '<textarea id="funddrive_message" name="funddrive_settings[funddrive_message]" rows="5" cols="50">' . esc_textarea( $message ) . '</textarea>';
 } // end funddrive_message_textarea_callback
 
 function funddrive_button_title_callback() {
 	$options = get_option( 'funddrive_settings' );
+	$button_title = isset( $options['funddrive_button_title'] ) ? $options['funddrive_button_title'] : '';
 	// Render the output
-	echo '<input type="text" id="funddrive_button_title" name="funddrive_settings[funddrive_button_title]" value="' . $options['funddrive_button_title'] . '" />';
+	echo '<input type="text" id="funddrive_button_title" name="funddrive_settings[funddrive_button_title]" value="' . esc_attr( $button_title ) . '" />';
 } // end funddrive_button_title_callback
 
 
@@ -350,18 +347,19 @@ function funddrive_button_url_callback() {
 
 	// Next, we need to make sure the element is defined in the options. If not, we'll set an empty string.
 	$url = '';
-	if( isset( $options['funddrive_button_url'] ) ) {
-	$url = esc_url( $options['funddrive_button_url'] );
-	} // end if
+	if ( isset( $options['funddrive_button_url'] ) ) {
+		$url = esc_url( $options['funddrive_button_url'] );
+	}
 
 	// Render the output
-	echo '<input type="text" id="funddrive_button_url" name="funddrive_settings[funddrive_button_url]" value="' . $url . '" />';
+	echo '<input type="text" id="funddrive_button_url" name="funddrive_settings[funddrive_button_url]" value="' . esc_attr( $url ) . '" />';
 } // end funddrive_button_url_callback
 
 function funddrive_button2_title_callback() {
 	$options = get_option( 'funddrive_settings' );
+	$button2_title = isset( $options['funddrive_button2_title'] ) ? $options['funddrive_button2_title'] : '';
 	// Render the output
-	echo '<input type="text" id="funddrive_button2_title" name="funddrive_settings[funddrive_button2_title]" value="' . $options['funddrive_button2_title'] . '"  size="50" />';
+	echo '<input type="text" id="funddrive_button2_title" name="funddrive_settings[funddrive_button2_title]" value="' . esc_attr( $button2_title ) . '"  size="50" />';
 } // end funddrive_button2_title_callback
 
 
@@ -370,12 +368,12 @@ function funddrive_button2_url_callback() {
 
 	// Next, we need to make sure the element is defined in the options. If not, we'll set an empty string.
 	$url = '';
-	if( isset( $options['funddrive_button2_url'] ) ) {
-	$url = esc_url( $options['funddrive_button2_url'] );
-	} // end if
+	if ( isset( $options['funddrive_button2_url'] ) ) {
+		$url = esc_url( $options['funddrive_button2_url'] );
+	}
 
 	// Render the output
-	echo '<input type="text" id="funddrive_button2_url" name="funddrive_settings[funddrive_button2_url]" value="' . $url . '"  size="50" />';
+	echo '<input type="text" id="funddrive_button2_url" name="funddrive_settings[funddrive_button2_url]" value="' . esc_attr( $url ) . '"  size="50" />';
 } // end funddrive_button2_url_callback
 
 
@@ -396,26 +394,34 @@ function funddrive_button2_url_callback() {
 */
 
 function funddrive_validate( $input ) {
+	$output = array();
 
-// Create our array for storing the validated options
-$output = array();
+	if ( ! is_array( $input ) ) {
+		return apply_filters( 'funddrive_validate', $output, $input );
+	}
 
-// Loop through each of the incoming options
-foreach( $input as $key => $value ) {
+	$url_keys = array( 'funddrive_button_url', 'funddrive_button2_url' );
+	$number_keys = array( 'funddrive_goal', 'funddrive_current' );
 
-// Check to see if the current option has a value. If so, process it.
-if( isset( $input[$key] ) ) {
+	foreach ( $input as $key => $value ) {
+		if ( ! isset( $input[ $key ] ) ) {
+			continue;
+		}
 
-// Strip all HTML and PHP tags and properly handle quoted strings
-$output[$key] = strip_tags( stripslashes( $input[ $key ] ) );
+		if ( in_array( $key, $url_keys, true ) ) {
+			$output[ $key ] = esc_url_raw( $value, array( 'http', 'https' ) );
+			continue;
+		}
 
-} // end if
+		if ( in_array( $key, $number_keys, true ) ) {
+			$output[ $key ] = floatval( $value );
+			continue;
+		}
 
-} // end foreach
+		$output[ $key ] = sanitize_text_field( $value );
+	}
 
-// Return the array processing any additional functions filtered by this action
-return apply_filters( 'funddrive_validate', $output, $input );
-
+	return apply_filters( 'funddrive_validate', $output, $input );
 } // end funddrive_validate
 
 ##########################################################################

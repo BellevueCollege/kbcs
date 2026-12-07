@@ -18,3 +18,8 @@
 *.svg     binary
 *.ttf     binary
 *.woff    binary
+
+# Keep out of theme archive exports
+acf-export-2022-11-02.json export-ignore
+README.txt export-ignore
+readme.md export-ignore

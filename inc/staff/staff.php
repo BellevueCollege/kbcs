@@ -160,7 +160,21 @@ add_action('admin_enqueue_scripts','staff_admin_enqueue_scripts');
 function staff_admin_enqueue_scripts() {
   global $pagenow, $typenow;
   if ($pagenow=='edit.php' && $typenow=='staff') {
-	wp_enqueue_script( 'bcause-admin-scripts', get_template_directory_uri() . '/js/sorting.js' );
+	wp_enqueue_script(
+		'bcause-admin-scripts',
+		get_template_directory_uri() . '/js/sorting.js',
+		array( 'jquery', 'jquery-ui-sortable' ),
+		wp_get_theme()->get( 'Version' ),
+		true
+	);
+	// Nonce is required because any logged-in user can POST to admin-ajax.php.
+	wp_localize_script(
+		'bcause-admin-scripts',
+		'kbcsStaffOrder',
+		array(
+			'nonce' => wp_create_nonce( 'kbcs_staff_order' ),
+		)
+	);
   }
 }
 
@@ -172,24 +186,46 @@ function staff_admin_enqueue_scripts() {
 add_action( 'wp_ajax_staff_update_post_order', 'staff_update_post_order' );
 
 function staff_update_post_order() {
-	global $wpdb;
+	check_ajax_referer( 'kbcs_staff_order', 'nonce' );
 
-	$post_type     = $_POST['postType'];
-	$order        = $_POST['order'];
-
-	/**
-	*    Expect: $sorted = array(
-	*                menu_order => post-XX
-	*            );
-	*/
-	foreach( $order as $menu_order => $post_id )
-	{
-		$post_id         = intval( str_ireplace( 'post-', '', $post_id ) );
-		$menu_order     = intval($menu_order);
-		wp_update_post( array( 'ID' => $post_id, 'menu_order' => $menu_order ) );
+	if ( ! current_user_can( 'edit_pages' ) ) {
+		wp_send_json_error( array( 'message' => 'Forbidden' ), 403 );
 	}
 
-	die( '1' );
+	if ( ! isset( $_POST['order'] ) || ! is_array( $_POST['order'] ) ) {
+		wp_send_json_error( array( 'message' => 'Invalid order' ), 400 );
+	}
+
+	/**
+	 * Expect: $order = array(
+	 *             menu_order => post-XX
+	 *         );
+	 */
+	foreach ( $_POST['order'] as $menu_order => $post_id ) {
+		$post_id = absint( str_ireplace( 'post-', '', wp_unslash( $post_id ) ) );
+		$menu_order = absint( $menu_order );
+
+		if ( $post_id < 1 ) {
+			continue;
+		}
+
+		if ( get_post_type( $post_id ) !== 'staff' ) {
+			continue;
+		}
+
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			continue;
+		}
+
+		wp_update_post(
+			array(
+				'ID'         => $post_id,
+				'menu_order' => $menu_order,
+			)
+		);
+	}
+
+	wp_send_json_success();
 }
 
 

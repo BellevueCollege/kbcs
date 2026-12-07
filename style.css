@@ -2442,16 +2442,6 @@ div.span6 a {
     column-gap: 1rem;
 }
 
-/*  For dev ony  */
 .whatpageisthis {
     display: none;
-}
-.admin-bar .whatpageisthis {
-    display: block;
-    background: none repeat scroll 0 0 #eeeeee;
-    color: #999999;
-    display: block;
-    left: 0;
-    position: absolute;
-    margin-top: -1.25rem;
 }

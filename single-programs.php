@@ -78,20 +78,15 @@ $audio_content = json_encode($output);
 						if ( is_array($hosts) && count($hosts) > 0 ) {
 							$host_string = '<p class="hostedby">Hosted by ';
 							foreach ( $hosts as $host ) {
-								$permalink = get_permalink($host->ID);
-								$host_string .= "<a href='$permalink'>$host->post_title</a>" . ', ';
+								$permalink = esc_url( get_permalink( $host->ID ) );
+								$host_title = esc_html( $host->post_title );
+								$host_string .= '<a href="' . $permalink . '">' . $host_title . '</a>, ';
 							}
 							$host_string = rtrim($host_string, ', ');
 							$host_string .= '</p>';
 						}
-						// Term list returns WP_Error object on error; make sure this is text before echoing.
 						if ( is_string($host_string) ) {
 							echo $host_string;
-						} else {
-							echo '<!-- Error retrieving staff list -->';
-							echo '<!--  ';
-							print_r($host_string);
-							echo '  -->';
 						}
 						?>
 

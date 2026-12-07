@@ -19,10 +19,10 @@ get_header(); ?>
                 <div class="span3">
                     <?php if ( has_post_thumbnail() ) {
                         the_post_thumbnail("staff-thumbnail"); ?>
-              			<span class="featured-caption media-object"><?php echo get_post( get_post_thumbnail_id() )->post_excerpt ?></span>
+              			<span class="featured-caption media-object"><?php echo wp_kses_post( get_post( get_post_thumbnail_id() )->post_excerpt ); ?></span>
 					<?php
                     } else {
-                        echo '<img src="' . get_bloginfo( 'stylesheet_directory' ) . '/img/thumbnail-default.png" />';
+                        echo '<img src="' . esc_url( get_bloginfo( 'stylesheet_directory' ) . '/img/thumbnail-default.png' ) . '" alt="" />';
                     }
                     ?>
                 </div>
