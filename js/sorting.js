@@ -10,7 +10,7 @@ jQuery(function(jQuery) {
 
 			var data = {
 				action: 'staff_update_post_order',
-				postType: jQuery(this).attr('data-post-type'),
+				nonce: kbcsStaffOrder.nonce,
 				order: theOrder
 			};
 
