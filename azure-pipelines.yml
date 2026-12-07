@@ -1,49 +1,54 @@
-# PHP
+# ============================================================
+# CI pipeline for the KBCS WordPress theme.
+# Builds on trunk and v* tags; deploys to test on PRs and trunk.
+# ============================================================
 
 trigger:
   branches:
     include:
       - trunk
+  tags:
+    include:
+      - 'v*'
   paths:
     exclude:
       - azure-pipelines.yml
+      - azure-pipelines-release.yml
+
 pr:
   branches:
     include:
       - trunk
       - release-v*
       - hotfix-v*
-pool:
-    vmImage: ubuntu-latest
-variables:
-    phpVersion: 8.2
-    npm_config_cache: $(Pipeline.Workspace)/.npm
-    COMPOSER_CACHE_DIR: $(Pipeline.Workspace)/.composer
 
-steps:
-  - script: |
-      sudo update-alternatives --set php /usr/bin/php$(phpVersion)
-      sudo update-alternatives --set phar /usr/bin/phar$(phpVersion)
-      sudo update-alternatives --set phpdbg /usr/bin/phpdbg$(phpVersion)
-      sudo update-alternatives --set php-cgi /usr/bin/php-cgi$(phpVersion)
-      sudo update-alternatives --set phar.phar /usr/bin/phar.phar$(phpVersion)
-      php -version
-    displayName: 'Use PHP version $(phpVersion)'
-  - task: replacetokens@6
-    inputs:
-      sources: 'style.css'
-      addBOM: true
-  - task: DeleteFiles@1
-    inputs:
-      SourceFolder:
-      Contents: |
-        /vrt
-        /reports
-        /.git
-        /.git*
-      RemoveDotFiles: true
-  - task: PublishPipelineArtifact@1
-    inputs:
-      targetPath: '$(Pipeline.Workspace)'
-      artifact: 'kbcs-theme'
-      publishLocation: 'pipeline'
+resources:
+  repositories:
+    - repository: templates
+      type: github
+      name: BellevueCollege/bc-wordpress-devops-templates
+      endpoint: github-service-connection
+
+extends:
+  template: templates/ci/theme-ci.yml@templates
+  parameters:
+
+    themeName: 'kbcs'
+
+    runComposer: false
+    runNpm: false
+
+    # One entry per test deploy target — all run in parallel on PRs and trunk
+    testEnvironments:
+      - name: KinstaKbcsfmStage
+        displayName: 'Kinsta: kbcsfm Stage'
+        environment: kinsta-kbcsfm-stage
+        sshServiceConnection: kbcsfm-stage
+        variableGroup: kinsta-kbcsfm-stage
+
+    buildSteps:
+      - task: replacetokens@6
+        inputs:
+          sources: 'style.css'
+          addBOM: true
+        displayName: 'Inject Version into style.css'
