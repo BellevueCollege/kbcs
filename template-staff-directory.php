@@ -73,7 +73,7 @@ function display_staff_member($post_id = null, $options = array()) {
 
             <?php
                 if (get_post_meta($post_id, 'staff_role', true) != '') {
-                    echo '<p class="staff-role">' . get_post_meta($post_id, 'staff_role', true) . '</p>' . $br;
+                    echo '<p class="staff-role">' . esc_html(get_post_meta($post_id, 'staff_role', true)) . '</p>' . $br;
                 }
 
                 $programs = get_related_programs($post_id);
@@ -82,11 +82,11 @@ function display_staff_member($post_id = null, $options = array()) {
                 }
 
                 if (get_post_meta($post_id, 'staff_email', true) != '') {
-                    echo '<p class="staff-email"><a href="mailto:' . get_post_meta($post_id, 'staff_email', true) . '">' . get_post_meta($post_id, 'staff_email', true) . '</a></p>' . $br;
+                    echo '<p class="staff-email"><a href="mailto:' . esc_attr(get_post_meta($post_id, 'staff_email', true)) . '">' . esc_html(get_post_meta($post_id, 'staff_email', true)) . '</a></p>' . $br;
                 }
 
                 if (get_post_meta($post_id, 'staff_phone', true) != '') {
-                    echo '<p class="staff-phone">' . get_post_meta($post_id, 'staff_phone', true) . '</p>' . $br;
+                    echo '<p class="staff-phone">' . esc_html(get_post_meta($post_id, 'staff_phone', true)) . '</p>' . $br;
                 }
 
                 if ($options['show_excerpt']) {
