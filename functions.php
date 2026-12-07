@@ -487,7 +487,7 @@ function my_manage_programs_columns( $column, $post_id ) {
 			$onair = get_field( 'air_days', $post_id ) ?? array();
 			foreach ( $onair as $key => $value ) {
 				//Trim 'onair_' from the value and capitalize the first letter
-				echo ucfirst( ltrim( $value, 'onair_' ) ) . ' ';
+				echo esc_html( ucfirst( ltrim( $value, 'onair_' ) ) ) . ' ';
 			}
 
 
@@ -524,7 +524,7 @@ function my_manage_programs_columns( $column, $post_id ) {
 
 			/* If there is a duration, append 'minutes' to the text string. */
 			else
-				printf( __( '%s' ), $programid );
+				echo esc_html( $programid );
 
 			break;
 
