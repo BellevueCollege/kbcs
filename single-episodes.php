@@ -33,7 +33,7 @@ single-programs
 								</p>
 
 								<p>
-								<span class="target-date">Air Date: <?php echo get_post_meta( $post->ID, '_datepicker', true ); ?></span>
+								<span class="target-date">Air Date: <?php echo esc_html( get_post_meta( $post->ID, '_datepicker', true ) ); ?></span>
 
 								</p>
 

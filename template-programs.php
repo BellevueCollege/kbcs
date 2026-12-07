@@ -78,19 +78,14 @@ function display_program_or_segment($post, $options = array()) {
                 if (is_array($hosts) && count($hosts) > 0) {
                     $host_string = '<i class="meta-host"></i>Hosted by ';
                     foreach ($hosts as $host) {
-                        $permalink = get_permalink( $host->ID );
-                        $host_string .= "<a href='$permalink'>$host->post_title</a>" . ', ';
+                        $permalink = esc_url( get_permalink( $host->ID ) );
+                        $host_title = esc_html( $host->post_title );
+                        $host_string .= '<a href="' . $permalink . '">' . $host_title . '</a>, ';
                     }
                     $host_string = rtrim($host_string, ', ');
 
-                    // Term list returns WP_Error object on error; make sure this is text before echoing.
                     if ( is_string($host_string) ) {
                         echo $host_string;
-                    } else {
-                        echo '<!-- Error retrieving staff list -->';
-                        echo '<!--  ';
-                        print_r($host_string);
-                        echo '  -->';
                     }
                 }
                 ?>
@@ -271,7 +266,7 @@ function display_program_or_segment($post, $options = array()) {
 								if ($count > 0) {
 									foreach ($terms as $term) {
 										$i++;
-										echo "<h2>" . $term->name . "</h2>";
+										echo '<h2>' . esc_html( $term->name ) . '</h2>';
 
 										$args = array(
 											'post_type' => array( 'programs'),
@@ -359,7 +354,11 @@ function display_program_or_segment($post, $options = array()) {
 
 								//add hash on URL
 							var hash = window.location.hash;
-							hash && jQuery('ul.nav a[href="' + hash + '"]').tab('show');
+							if (hash) {
+								jQuery('ul.nav a').filter(function () {
+									return this.hash === hash;
+								}).tab('show');
+							}
 
 							});
 
@@ -400,7 +399,9 @@ function display_program_or_segment($post, $options = array()) {
                             // Go to the latest tab, if it exists
                             var lastTab = localStorage.getItem('lastTab');
                             if (lastTab) {
-                                jQuery('a[href="' + lastTab + '"]').tab('show');
+                                jQuery('a').filter(function () {
+                                    return this.getAttribute('href') === lastTab;
+                                }).tab('show');
                             }
 
                             // Initial visibility update

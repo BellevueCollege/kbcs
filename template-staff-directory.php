@@ -65,11 +65,11 @@ function display_staff_member($post_id = null, $options = array()) {
             if (has_post_thumbnail($post_id)) {
                 echo get_the_post_thumbnail($post_id, 'thumbnail', array('class' => 'media-object'));
             } else { ?>
-                <img src="<?php echo get_bloginfo('stylesheet_directory'); ?>/img/thumbnail-default.png" alt="<?php echo get_the_title($post_id); ?>" />
+                <img src="<?php echo esc_url( get_bloginfo( 'stylesheet_directory' ) . '/img/thumbnail-default.png' ); ?>" alt="<?php echo esc_attr( get_the_title( $post_id ) ); ?>" />
         <?php } ?>
 
         <div class="media-body">
-            <h2 class="media-heading"><a href="<?php echo get_permalink($post_id); ?>"><?php echo get_the_title($post_id); ?></a></h2>
+            <h2 class="media-heading"><a href="<?php echo esc_url( get_permalink( $post_id ) ); ?>"><?php echo esc_html( get_the_title( $post_id ) ); ?></a></h2>
 
             <?php
                 if (get_post_meta($post_id, 'staff_role', true) != '') {
@@ -197,7 +197,9 @@ function display_staff_member($post_id = null, $options = array()) {
                                 // Go to the latest tab, if it exists
                                 var lastTab = localStorage.getItem('lastTab');
                                 if (lastTab) {
-                                    jQuery('a[href="' + lastTab + '"]').tab('show');
+                                    jQuery('a').filter(function () {
+                                        return this.getAttribute('href') === lastTab;
+                                    }).tab('show');
                                 }
 
                                 // Initial visibility update

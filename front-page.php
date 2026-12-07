@@ -105,9 +105,9 @@ get_header(); ?>
 
         the_post_thumbnail("thumbnail", ["class" => "media-object"]);
         if ( get_post(get_post_thumbnail_id())->post_excerpt ) { ?>
-					<span class="featured-caption media-object"><?php echo get_post(
+					<span class="featured-caption media-object"><?php echo wp_kses_post( get_post(
          get_post_thumbnail_id()
-     )->post_excerpt; ?></span>
+     )->post_excerpt ); ?></span>
 							<?php }
         ?>
 					<?php

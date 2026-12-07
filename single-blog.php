@@ -10,7 +10,7 @@
 		<?php $query = new WP_Query( 'post_type=blog' ); ?>
 		<?php if ( have_posts() ) : while ( have_posts() ) : the_post(); ?>
 
-		<?php echo get_the_content(); ?>
+		<?php the_content(); ?>
 		<?php endwhile; else: ?>
 		<p><?php _e('Sorry, no posts matched your criteria.'); ?></p>
 		<?php endif; ?>

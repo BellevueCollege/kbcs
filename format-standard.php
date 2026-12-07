@@ -1,4 +1,4 @@
-<article title="<?php the_title(); ?>">
+<article title="<?php the_title_attribute(); ?>">
 	<h2 <?php post_class(); ?>><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
 	<div class="media">
 		<?php if (has_post_thumbnail()) { ?>
@@ -6,9 +6,9 @@
 				<?php the_post_thumbnail("thumbnail", ["class" => "media-object"]); ?>
 
 			<?php if (get_post(get_post_thumbnail_id())->post_excerpt) { ?>
-		<span class="thumb featured-caption media-object"><?php echo get_post(
+		<span class="thumb featured-caption media-object"><?php echo wp_kses_post( get_post(
       get_post_thumbnail_id()
-  )->post_excerpt; ?></span>
+  )->post_excerpt ); ?></span>
 		<?php } ?>
 			</div><!-- media-left -->
 		<?php } ?>

@@ -181,9 +181,9 @@ function be_hidden_meta_boxes($hidden, $screen) {
 				$thumbnail = wp_get_attachment_image_src( $thumbnail_ID, 'thumbnail' );
 
 				$output .= '<media:content xmlns:media="http://search.yahoo.com/mrss/" medium="image" type="image/jpeg"';
-				$output .= ' url="'. $thumbnail[0] .'"';
-				$output .= ' width="'. $thumbnail[1] .'"';
-				$output .= ' height="'. $thumbnail[2] .'"';
+				$output .= ' url="' . esc_url( $thumbnail[0] ) . '"';
+				$output .= ' width="' . esc_attr( $thumbnail[1] ) . '"';
+				$output .= ' height="' . esc_attr( $thumbnail[2] ) . '"';
 				$output .= ' />';
 			}
 			echo $output;
@@ -562,9 +562,9 @@ add_action('admin_menu', 'remove_menu_items');
  */
 function custom_excerpt_more( $more ) {
 	return '<p><a class="btn btn-small primary-read-more" href="' .
-		get_permalink( get_the_ID() ) .
-		'">Read More <span class="sr-only">about '.
-		get_the_title() .
+		esc_url( get_permalink( get_the_ID() ) ) .
+		'">Read More <span class="sr-only">about ' .
+		esc_html( get_the_title() ) .
 		'</span> <i class="icon-chevron-right"></i></a></p>'
 	;
 }
@@ -651,7 +651,7 @@ function get_related_programs( $staff_id ) {
 	$programs = get_field( 'program_to_host_connection', $staff_id ) ?? array();
 	$programs = is_array( $programs ) ? $programs : array();
 	$titles = array_map( function ( $program ) {
-		return $program->post_title;
+		return esc_html( $program->post_title );
 	}, $programs );
 
 	if ( count( $titles ) > 0 ) {
