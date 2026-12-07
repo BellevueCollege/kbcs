@@ -1,0 +1,38 @@
+# ============================================================
+# Release pipeline for the KBCS WordPress theme.
+# Runs after CI completes on a v* tag; attaches the zip to the
+# GitHub Release, then deploys to production.
+# ============================================================
+
+trigger: none
+pr: none
+
+resources:
+  repositories:
+    - repository: templates
+      type: github
+      name: BellevueCollege/bc-wordpress-devops-templates
+      endpoint: github-service-connection
+
+  pipelines:
+    - pipeline: ci
+      source: 'kbcs'
+      trigger:
+        branches:
+          include:
+            - 'refs/tags/v*'
+
+extends:
+  template: templates/release/theme-release.yml@templates
+  parameters:
+
+    themeName: 'kbcs'
+    githubRepo: 'kbcs'
+
+    # One entry per production deploy target
+    productionEnvironments:
+      - name: KinstaKbcsfm
+        displayName: 'Kinsta: kbcsfm'
+        environment: kinsta-kbcsfm
+        sshServiceConnection: kbcsfm
+        variableGroup: kinsta-kbcsfm
