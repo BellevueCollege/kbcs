@@ -589,9 +589,51 @@ add_action( 'rest_api_init', function () {
 		'permission_callback' => '__return_true',
 	) );
 } );
+/**
+ * Build the now-playing REST payload, cached for one minute.
+ *
+ * @return array{current: array, previous: array, next: array}
+ */
 function homepage_programs_rest() {
-	$prog     = new Homepage_Program();
-	$current  = $prog->get_current_program();
+	$cache_key = 'kbcs_now_playing';
+	$cache_ttl = 60;
+
+	$cached = get_transient( $cache_key );
+	if ( false !== $cached ) {
+		return $cached;
+	}
+
+	$empty_response = array(
+		'current' => array(
+			'title' => '',
+			'hosts' => array(),
+			'airtimes' => '',
+			'start' => 0,
+			'end' => 0,
+			'permalink' => '',
+			'image_url' => false,
+			'image_alt' => '',
+		),
+		'previous' => array(
+			'title' => '',
+			'airtimes' => '',
+			'permalink' => '',
+		),
+		'next' => array(
+			'title' => '',
+			'airtimes' => '',
+			'permalink' => '',
+		),
+	);
+
+	$prog    = new Homepage_Program();
+	$current = $prog->get_current_program();
+
+	if ( false === $current ) {
+		set_transient( $cache_key, $empty_response, $cache_ttl );
+		return $empty_response;
+	}
+
 	$prev     = $prog->get_last_program( $current );
 	$next     = $prog->get_next_program( $current );
 	$airtimes = Homepage_Program::get_airtimes_for_display( $current['id'] );
@@ -608,8 +650,7 @@ function homepage_programs_rest() {
 		$hosts = array();
 	}
 
-
-	return array(
+	$response = array(
 		'current' => array(
 			'title' => get_the_title( $current['id'] ),
 			'hosts' => $hosts,
@@ -622,15 +663,19 @@ function homepage_programs_rest() {
 		),
 		'previous' => array(
 			'title' => get_the_title( $prev['id'] ),
-			'airtimes' => date( "ga", $prev['start_time'] ) . '-' . date( "ga", $prev['end_time'] ),
+			'airtimes' => date( 'ga', $prev['start_time'] ) . '-' . date( 'ga', $prev['end_time'] ),
 			'permalink' => get_permalink( $prev['id'] ),
 		),
 		'next' => array(
 			'title' => get_the_title( $next['id'] ),
-			'airtimes' => date( "ga", $next['start_time'] ) . '-' . date( "ga", $next['end_time'] ),
+			'airtimes' => date( 'ga', $next['start_time'] ) . '-' . date( 'ga', $next['end_time'] ),
 			'permalink' => get_permalink( $next['id'] ),
 		),
 	);
+
+	set_transient( $cache_key, $response, $cache_ttl );
+
+	return $response;
 }
 
 /**
