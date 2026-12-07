@@ -153,7 +153,7 @@ class Homepage_Program {
 					),
 					array(
 						'key' => 'air_days',
-						'value' => next_day_meta_key,
+						'value' => $next_day_meta_key,
 						'compare' => 'LIKE',
 					),
 				),
@@ -161,7 +161,8 @@ class Homepage_Program {
 				'meta_key' => 'onair_starttime',
 				'order' => 'ASC',
 			);
-			$id = get_posts( $args );
+			$ids = get_posts( $args );
+			$id = $ids[0] ?? null;
 			$start_time = get_field('onair_starttime', $id );
 			$end_time   = get_field('onair_endtime', $id );
 			$start_time = strtotime( $start_time, $now );
