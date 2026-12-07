@@ -54,17 +54,17 @@
 
 			<div class="row">
 				<div class="span8 funddrive_message">
-						<h4 class="alert-heading"><?php echo $options['funddrive_message_title']; ?></h4>
-						<p><?php echo $options['funddrive_message']; ?></p>
+						<h4 class="alert-heading"><?php echo esc_html( $options['funddrive_message_title'] ?? '' ); ?></h4>
+						<p><?php echo esc_html( $options['funddrive_message'] ?? '' ); ?></p>
 						<p><?php echo do_shortcode( '[ujicountdown id="Time Left to Give BIG!" expire="2014/05/07 00:00" hide = "true"]' ) ?></p>
 						    <ul class="inline">
 
-							    <?php if(! empty($options['funddrive_button_url'])) { ?>
-							    <li><a href="<?php echo $options['funddrive_button_url'];?>"><button class="btn btn-inverse"><?php echo $options['funddrive_button_title']; ?></button></a></li>
+							    <?php if ( ! empty( $options['funddrive_button_url'] ) ) { ?>
+							    <li><a href="<?php echo esc_url( $options['funddrive_button_url'] ); ?>"><button class="btn btn-inverse"><?php echo esc_html( $options['funddrive_button_title'] ?? '' ); ?></button></a></li>
 						    	<?php } ?>
 
-							    <?php if(! empty($options['funddrive_button2_url'])) { ?>
-							    	<li><a href="<?php echo $options['funddrive_button2_url']; ?>"><button class="btn btn-inverse"><?php echo $options['funddrive_button2_title']; ?></button></a></li>
+							    <?php if ( ! empty( $options['funddrive_button2_url'] ) ) { ?>
+							    	<li><a href="<?php echo esc_url( $options['funddrive_button2_url'] ); ?>"><button class="btn btn-inverse"><?php echo esc_html( $options['funddrive_button2_title'] ?? '' ); ?></button></a></li>
 						    	<?php } ?>
 
 						    </ul>
@@ -72,16 +72,14 @@
 
 				<div class="span3 funddrive_meter">
 					<?php
-					    	$goal = $options['funddrive_goal'];
-							$current = $options['funddrive_current'];
-							$remaining = ($goal-$current);
-							$remaining_percent = $current/$goal * 100;
-							$progress = $remaining/$goal;
+							$goal = isset( $options['funddrive_goal'] ) ? (float) $options['funddrive_goal'] : 0;
+							$current = isset( $options['funddrive_current'] ) ? (float) $options['funddrive_current'] : 0;
+							$remaining_percent = ( $goal > 0 ) ? ( $current / $goal * 100 ) : 0;
 				    	?>
-                    <h4>$<?php echo number_format($goal); ?> Goal</h4>
+                    <h4>$<?php echo esc_html( number_format( $goal ) ); ?> Goal</h4>
 				    <div class="progress progress-striped active">
 
-					    <div class="bar" style="width: <?php echo $remaining_percent; ?>%"><?php echo number_format($remaining_percent, 2); ?>%
+					    <div class="bar" style="width: <?php echo esc_attr( $remaining_percent ); ?>%"><?php echo esc_html( number_format( $remaining_percent, 2 ) ); ?>%
 						</div><!-- bar -->
 				    </div><!-- progress -->
 				 <!-- Start edited by Tripti Sharma  -->
@@ -89,14 +87,13 @@
 
 
 				    <?php
-				    	$funddrive_enddate = $options['funddrive_enddate'];
-				    	$funddrive_enddate_usformat = date("F j, Y",strtotime($funddrive_enddate));
+				    	$funddrive_enddate = $options['funddrive_enddate'] ?? '';
+				    	$funddrive_enddate_usformat = date( 'F j, Y', strtotime( $funddrive_enddate ) );
 				    ?>
 
 				    <p>Drive ends:
 				    	<?php
-							//echo $options['funddrive_enddate'];
-				    		echo $funddrive_enddate_usformat;
+				    		echo esc_html( $funddrive_enddate_usformat );
 				    	?>
 			    	</p>
 			    	<!--End edited by Tripti Sharma   -->
