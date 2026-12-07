@@ -18,7 +18,7 @@ get_header(); ?>
 
 		while ( $query->have_posts() ) : $query->the_post(); ?>
 			<div id="ad-manager-homepage">
-				<a href="<?php echo get_post_meta(get_the_id(), '_links_to', true);?>">
+				<a href="<?php echo esc_url( get_post_meta( get_the_id(), '_links_to', true ) ); ?>">
 					<?php echo the_post_thumbnail("homepage-ad"); ?>
 				</a>
 			</div><!-- ad-manager -->

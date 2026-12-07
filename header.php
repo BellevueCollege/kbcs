@@ -163,7 +163,7 @@
                     <div hidden id="urgent-banner" class="urgent-banner">
                         <button class="urgent-banner-close" aria-label="Close urgent message">&times;</button>
                         <div class="urgent-banner-content">
-                            <a href="<?php echo get_post_meta(get_the_id(), '_links_to', true);?>">
+                            <a href="<?php echo esc_url( get_post_meta( get_the_id(), '_links_to', true ) ); ?>">
                                 <?php echo the_content(); ?>
                             </a>
                         </div>
