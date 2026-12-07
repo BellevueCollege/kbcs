@@ -337,9 +337,9 @@ class Homepage_Program {
 			
 			
 			if ( $startmeridiem === $endmeridiem ) {
-				$output_string .= date("g:i", strtotime("{$start_time}")) . '&mdash;' . date("g:i a", strtotime("{$end_time}"));
+				$output_string .= date("g:i", strtotime("{$start_time}")) . '—' . date("g:i a", strtotime("{$end_time}"));
 			} else {
-				$output_string .= date("g:i a", strtotime("{$start_time}")) . '&mdash;' . date("g:i a", strtotime("{$end_time}"));
+				$output_string .= date("g:i a", strtotime("{$start_time}")) . '—' . date("g:i a", strtotime("{$end_time}"));
 			}
 			// Add comma between multiple airtimes
 			$output_string .= ', ';
