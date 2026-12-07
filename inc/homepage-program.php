@@ -234,7 +234,8 @@ class Homepage_Program {
 				'meta_key' => 'onair_starttime',
 				'order' => 'DESC',
 			);
-			$id = get_posts( $args );
+			$ids = get_posts( $args );
+			$id = $ids[0] ?? null;
 			$start_time = get_field('onair_starttime', $id );
 			$end_time   = get_field('onair_endtime', $id );
 			$start_time = strtotime( $start_time, $now );
