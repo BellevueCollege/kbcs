@@ -117,7 +117,7 @@
                         	<span aria-hidden="true" data-icon="&#xf0c9;"></span>
                         </button>
                         <a class="brand" href="<?php echo esc_url(home_url( '/' ) ); ?>"><img src="<?php bloginfo('template_directory'); ?>/img/kbcs_logo_horiz.png" alt="91.3 KBCS (KBCS Logo)" title="KBCS home page" /></a>
-                        <a class="play-btn" href="https://www.radiorethink.com/tuner/?stationCode=kbcs&stream=hi" title="Play live stream" target="_blank" onClick="gaplusu('send', 'event', 'Outbound', 'Mobile Header', 'Live Stream');"><i class="icon-volume-up"></i></a>
+                        <a class="play-btn" href="https://www.radiorethink.com/tuner/?stationCode=kbcs&stream=hi" title="Play live stream" target="_blank" rel="noopener noreferrer" onClick="gaplusu('send', 'event', 'Outbound', 'Mobile Header', 'Live Stream');"><i class="icon-volume-up"></i></a>
 					</div><!--container-->
 				<?php
 					/** Loading WordPress Custom Menu with Fallback to wp_list_pages **/
@@ -223,7 +223,7 @@
 		</header><!-- row -->
 
 
-		<div id="enable_javascript">Please enable your javascript to have a better view of the website. Learn about <a href="http://activatejavascript.org" target="_blank">activating javascript here.</a></div>
+		<div id="enable_javascript">Please enable your javascript to have a better view of the website. Learn about <a href="https://activatejavascript.org" target="_blank" rel="noopener noreferrer">activating javascript here.</a></div>
 
 
 
